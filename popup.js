@@ -2,6 +2,7 @@ import {
   getState, rootDomain, hostFromUrl, siteStatus, setSiteRule,
   getAllCookies, removeCookie, removeCookies,
 } from './lib.js';
+import { describe } from './classify.js';
 import { h, cookieRow, plural, byName } from './ui.js';
 
 const app = document.getElementById('app');
@@ -30,7 +31,12 @@ async function render() {
   } else {
     const state = await getState();
     const st = siteStatus(domain, state);
-    const cookies = (await getAllCookies({ domain })).sort(byName);
+    const now = Date.now();
+    const infos = new Map((await getAllCookies({ domain })).map((c) => [c, describe(c, now)]));
+    // Les plus risqués d'abord.
+    const cookies = [...infos.keys()].sort((a, b) => infos.get(b).risk.score - infos.get(a).risk.score || byName(a, b));
+    const tracking = cookies.filter((c) => ['ads', 'analytics'].includes(infos.get(c).category));
+    const risky = cookies.filter((c) => infos.get(c).risk.level === 'risky').length;
 
     nodes.push(h('section', { class: 'card site' },
       h('div', { class: 'site-head' },
@@ -54,8 +60,18 @@ async function render() {
         cookies.length > 0 && h('button', { class: 'btn small danger', onclick: () => deleteAll(cookies) }, 'Tout supprimer')),
       !st.allowed && cookies.length > 0 &&
         h('p', { class: 'muted small' }, 'Ces cookies datent d’avant le blocage : le site ne peut plus les lire, mais vous pouvez les effacer.'),
+      (risky > 0 || tracking.length > 0) && h('div', { class: 'summary' },
+        h('span', {}, [
+          risky ? `🔴 ${plural(risky, 'risqué', 'risqués')}` : null,
+          tracking.length ? `${tracking.length} de pistage ou d’audience` : null,
+        ].filter(Boolean).join(' · ')),
+        tracking.length > 0 && h('button', {
+          class: 'btn small danger',
+          onclick: async () => { await removeCookies(tracking); render(); },
+        }, 'Supprimer le pistage')),
       cookies.length
-        ? h('div', { class: 'cookie-list' }, cookies.map((c) => cookieRow(c, async (ck) => { await removeCookie(ck); render(); })))
+        ? h('div', { class: 'cookie-list' }, cookies.map((c) =>
+          cookieRow(c, async (ck) => { await removeCookie(ck); render(); }, { info: infos.get(c) })))
         : h('p', { class: 'muted' }, 'Aucun cookie stocké pour ce site.'),
     ));
   }

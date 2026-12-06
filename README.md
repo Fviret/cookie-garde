@@ -26,6 +26,30 @@ et vous laisse supprimer à la main les cookies indésirables.
   - *Sites bloqués* : les sites visités dont les cookies ont été refusés, à accepter d'un clic.
 - **Nettoyage automatique** (option) : efface immédiatement tout cookie posé par un site non accepté.
 
+### Filtres, tri et sélection (onglet *Cookies stockés*)
+
+- **Catégorie** (cumulables) : Pistage, Audience, Social, Connexion, Préférences, Inconnu.
+  Le classement se fait d'après le nom du cookie (`_ga`, `_fbp`, `PHPSESSID`…) puis le domaine
+  qui l'a posé (doubleclick, hotjar, facebook…), voir [classify.js](classify.js).
+- **Risque** 🔴 / 🟠 / 🟢 : la raison s'affiche au survol de la pastille. Sont pénalisés :
+  cookie de connexion lisible par JavaScript, absence de `Secure`, `SameSite=None`,
+  pistage publicitaire, durée de vie de plus de 6 mois.
+- **Durée de vie** : session, moins d'un jour / d'un mois / d'un an, plus d'un an.
+- **Apparus** dans la dernière heure, les dernières 24 h ou les 7 derniers jours. Chrome ne donne pas
+  la date de création d'un cookie : l'extension note la première fois qu'elle le voit, donc seuls
+  les cookies apparus après l'installation ont une date.
+- **Tri** par nombre de cookies, risque, durée restante, taille, apparition récente ou nom.
+- **Sélection multiple** : cases à cocher par cookie et par site, puis *Supprimer la sélection* ;
+  ou *Supprimer les N affichés* pour tout ce que les filtres montrent.
+
+La popup classe aussi les cookies du site (les plus risqués en premier) et propose
+un bouton **Supprimer le pistage** (cookies de pistage et d'audience du site).
+
+## Mettre à jour l'extension
+
+Après avoir modifié ou récupéré le code (`git pull`), ouvrez `chrome://extensions` et cliquez
+sur l'icône ↻ de la carte Cookie Garde.
+
 ## Limites
 
 - Le domaine d'un site est déduit par une heuristique (`www.exemple.co.uk` → `exemple.co.uk`),

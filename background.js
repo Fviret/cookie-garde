@@ -2,6 +2,7 @@ import {
   DEFAULT_SETTINGS, getState, applyRules, rootDomain, hostFromUrl,
   siteStatus, isAllowed, getAllCookies, removeCookie, removeCookies, disallowedCookies,
 } from './lib.js';
+import { cookieKey } from './classify.js';
 
 // Les règles sont réappliquées une par une pour éviter les écritures entremêlées.
 let queue = Promise.resolve();
@@ -15,12 +16,16 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   const { settings } = await chrome.storage.local.get('settings');
   if (!settings) await chrome.storage.local.set({ settings: DEFAULT_SETTINGS });
   scheduleApply();
+  seedSeen();
   if (reason === 'install') {
     chrome.tabs.create({ url: chrome.runtime.getURL('manager.html#bienvenue') });
   }
 });
 
-chrome.runtime.onStartup.addListener(scheduleApply);
+chrome.runtime.onStartup.addListener(() => {
+  scheduleApply();
+  seedSeen();
+});
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
@@ -102,10 +107,56 @@ chrome.tabs.onActivated.addListener(({ tabId }) => {
   chrome.tabs.get(tabId).then(updateBadge).catch(() => {});
 });
 
+// ---------- Date d'apparition des cookies ----------
+// Chrome ne fournit pas la date de création d'un cookie : on note la première fois qu'on le voit.
+// 0 = déjà présent avant que l'extension ne commence le suivi.
+
+let seenCache = null;
+let seenTimer;
+
+async function loadSeen() {
+  seenCache ??= (await chrome.storage.local.get('seen')).seen || {};
+  return seenCache;
+}
+
+function saveSeenSoon() {
+  clearTimeout(seenTimer);
+  seenTimer = setTimeout(() => chrome.storage.local.set({ seen: seenCache }), 800);
+}
+
+async function trackSeen(cookie, removed, cause) {
+  const seen = await loadSeen();
+  const key = cookieKey(cookie);
+  if (removed) {
+    // « overwrite » = simple mise à jour de la valeur : le cookie reste le même.
+    if (cause !== 'overwrite' && key in seen) {
+      delete seen[key];
+      saveSeenSoon();
+    }
+  } else if (!(key in seen)) {
+    seen[key] = Date.now();
+    saveSeenSoon();
+  }
+}
+
+/** Marque les cookies déjà présents et oublie ceux qui ont disparu. */
+async function seedSeen() {
+  const seen = await loadSeen();
+  const present = new Set();
+  for (const c of await getAllCookies()) {
+    const key = cookieKey(c);
+    present.add(key);
+    if (!(key in seen)) seen[key] = 0;
+  }
+  for (const key of Object.keys(seen)) if (!present.has(key)) delete seen[key];
+  saveSeenSoon();
+}
+
 // ---------- Nettoyage automatique ----------
 
 let badgeTimer;
-chrome.cookies.onChanged.addListener(async ({ removed, cookie }) => {
+chrome.cookies.onChanged.addListener(async ({ removed, cookie, cause }) => {
+  trackSeen(cookie, removed, cause).catch(() => {});
   if (!removed) {
     const state = await cachedState();
     if (state.settings.autoClean && !isAllowed(rootDomain(cookie.domain), state)) {

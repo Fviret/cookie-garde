@@ -59,13 +59,46 @@
     <section id="panel-cookies" class="panel">
       <div class="toolbar">
         <input type="search" id="search" placeholder="Rechercher un site ou un nom de cookie…" aria-label="Rechercher">
-        <select id="filter" aria-label="Filtrer">
+        <select id="filter" aria-label="Filtrer par statut du site">
           <option value="all">Tous les sites</option>
           <option value="allowed">Sites acceptés</option>
           <option value="blocked">Sites bloqués</option>
         </select>
       </div>
+      <div class="chips" id="catChips" role="group" aria-label="Catégories"></div>
+      <div class="toolbar filters">
+        <label>Risque
+          <select id="fRisk">
+            <option value="all">Tous</option>
+            <option value="notsafe">🔴🟠 Risqué ou moyen</option>
+            <option value="risky">🔴 Risqué</option>
+            <option value="medium">🟠 Moyen</option>
+            <option value="safe">🟢 Sûr</option>
+          </select>
+        </label>
+        <label>Durée de vie <select id="fDuration"></select></label>
+        <label>Apparus
+          <select id="fSeen">
+            <option value="all">Peu importe</option>
+            <option value="1h">Dernière heure</option>
+            <option value="24h">Dernières 24 h</option>
+            <option value="7d">7 derniers jours</option>
+          </select>
+        </label>
+        <label>Trier par
+          <select id="fSort">
+            <option value="count">Nombre de cookies</option>
+            <option value="risk">Risque</option>
+            <option value="expiry">Durée restante</option>
+            <option value="size">Taille</option>
+            <option value="recent">Apparition récente</option>
+            <option value="name">Nom du site</option>
+          </select>
+        </label>
+        <button class="btn small ghost" id="resetFilters" type="button" hidden>Réinitialiser les filtres</button>
+      </div>
       <div id="cookieGroups"></div>
+      <div class="selbar" id="selbar"></div>
     </section>
 
     <section id="panel-allowed" class="panel" hidden>
