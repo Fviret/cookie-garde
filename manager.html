@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cookie Garde — gestion</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="manager">
+  <div class="wrap">
+    <header class="top">
+      <div class="brand big">
+        <img src="icons/icon48.png" alt="" width="36" height="36">
+        <div>
+          <h1>Cookie Garde</h1>
+          <p class="muted" id="stats">Chargement…</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="card welcome" id="welcome" hidden>
+      <h2>Bienvenue 👋</h2>
+      <p>Le blocage des cookies est <strong>actif</strong> : les sites que vous visitez ne peuvent plus déposer ni lire de cookies,
+        sauf ceux que vous acceptez. Conséquence : vous serez déconnecté des sites où vous étiez identifié.</p>
+      <p>Pour garder vos sessions actuelles, acceptez d’un coup les sites qui ont déjà des cookies, puis faites le tri plus bas.</p>
+      <div class="row">
+        <button class="btn primary" data-action="import">Accepter les sites déjà connus</button>
+        <button class="btn ghost" data-action="close-welcome">Plus tard</button>
+      </div>
+    </section>
+
+    <section class="card settings">
+      <label class="switch">
+        <input type="checkbox" id="blockByDefault">
+        <span>
+          <strong>Bloquer les cookies par défaut</strong>
+          <span class="muted small" id="modeHint"></span>
+        </span>
+      </label>
+      <label class="switch">
+        <input type="checkbox" id="autoClean">
+        <span>
+          <strong>Nettoyage automatique</strong>
+          <span class="muted small">Efface aussitôt tout cookie déposé par un site non accepté (y compris ceux déjà stockés).</span>
+        </span>
+      </label>
+      <div class="row">
+        <button class="btn" data-action="import">Accepter tous les sites qui ont déjà des cookies</button>
+        <button class="btn danger" data-action="clean">Supprimer les cookies des sites bloqués</button>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="cookies">Cookies stockés <span class="badge" id="count-cookies"></span></button>
+      <button role="tab" data-tab="allowed">Sites acceptés <span class="badge" id="count-allowed"></span></button>
+      <button role="tab" data-tab="blocked">Sites bloqués <span class="badge" id="count-blocked"></span></button>
+    </nav>
+
+    <section id="panel-cookies" class="panel">
+      <div class="toolbar">
+        <input type="search" id="search" placeholder="Rechercher un site ou un nom de cookie…" aria-label="Rechercher">
+        <select id="filter" aria-label="Filtrer">
+          <option value="all">Tous les sites</option>
+          <option value="allowed">Sites acceptés</option>
+          <option value="blocked">Sites bloqués</option>
+        </select>
+      </div>
+      <div id="cookieGroups"></div>
+    </section>
+
+    <section id="panel-allowed" class="panel" hidden>
+      <form class="toolbar" id="addForm">
+        <input type="text" id="addDomain" placeholder="Ajouter un site, ex. : wikipedia.org" aria-label="Site à accepter">
+        <button class="btn primary" type="submit">Accepter</button>
+      </form>
+      <p class="muted small" id="allowedHint"></p>
+      <div id="allowedList"></div>
+    </section>
+
+    <section id="panel-blocked" class="panel" hidden>
+      <div class="toolbar between">
+        <p class="muted small">Sites visités dont les cookies ont été bloqués, et sites bloqués manuellement.</p>
+        <button class="btn small ghost" data-action="clear-log">Vider l’historique</button>
+      </div>
+      <div id="blockedList"></div>
+    </section>
+  </div>
+  <script type="module" src="manager.js"></script>
+</body>
+</html>
